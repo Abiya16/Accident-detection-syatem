@@ -1,0 +1,130 @@
+Build a real-time accident detection and emergency response system that:
+
+Uses live CCTV video streams (RTSP / IP camera / YouTube live)
+Detects accidents using real AI/computer vision models (not simulation)
+Automatically identifies nearby hospitals and police stations using APIs
+Sends real alerts via SMS, phone calls, and email
+Displays everything in a modern, responsive UI (light theme only)
+📡 1. Live Streaming + Real Detection
+Integrate live video streams:
+RTSP cameras
+Public CCTV feeds
+YouTube live streams
+Use real-time detection:
+Model: YOLOv8 / TensorFlow / OpenCV
+Detect:
+Vehicle collisions
+Sudden stops
+Abnormal motion
+Backend:
+Video Stream → Frame Capture → AI Model → Accident Detection → Trigger Event
+Must NOT use random/simulated detection
+📍 2. Nearby Hospitals & Police (API Integration)
+
+Use mapping APIs:
+
+Use Google Maps Platform OR OpenStreetMap
+Requirements:
+Input: accident latitude, longitude
+Fetch:
+Nearby hospitals
+Nearby police stations
+Sort by distance
+Select:
+Top 2 hospitals + Top 2 police stations
+Show on map with routing:
+Directions from accident location
+📞 3. Automatic Alert System (Real APIs)
+
+Integrate communication APIs:
+
+Use Twilio or similar services
+Alert Channels:
+SMS
+Automated Phone Call (text-to-speech)
+Email
+Behavior:
+Trigger automatically after detection
+No manual intervention
+Example:
+"Emergency: Accident detected at [location]. Immediate assistance required."
+🔁 4. Alert Flow
+Accident Detected
+        ↓
+Fetch Nearby Facilities (API)
+        ↓
+Get Contact Details (DB / API)
+        ↓
+Send SMS + Call + Email
+        ↓
+Store Alert in Database
+        ↓
+Update UI in Real-Time
+🗂️ 5. Database Design
+Tables:
+incidents → accident details
+alerts → sent alerts
+emergency_facilities → hospitals & police
+cameras → camera sources
+Store:
+Location
+Severity
+Status
+Timestamps (detected, acknowledged, resolved)
+📊 6. Incident Timeline
+
+Track lifecycle:
+
+Detected → Auto-Notified → Acknowledged → Resolved
+Automatically update timestamps
+Show in UI
+🖥️ 7. Frontend (Modern UI)
+Fully responsive (mobile + desktop)
+Light theme only
+Dashboard includes:
+Live video feeds
+Accident alerts popup
+Incident log
+Map with nearby facilities
+Emergency contacts with click-to-call
+📹 8. Camera Management
+Add camera feature:
+RTSP URL
+YouTube live link
+Validate input
+Show live preview
+🌍 9. Map Integration
+Show:
+Accident location
+Hospitals
+Police stations
+Enable:
+Route navigation (click → open directions)
+⚙️ 10. Backend Requirements
+Node.js + Express / Fastify
+Real-time updates using WebSockets (Socket.io)
+AI processing via Python service (Flask/FastAPI)
+🔐 11. Authentication
+Login / Logout
+Role-based (admin/operator)
+Responsive UI
+🚨 12. Real-time Behavior
+Detection runs continuously
+Alerts sent instantly
+UI updates without refresh
+❗ Important Constraints
+NO simulation/random triggers
+MUST use real detection pipeline
+MUST use APIs for:
+Location search
+Alert sending
+MUST be deployable
+✅ Final Expected Output
+
+A fully working system where:
+
+Live CCTV feed runs
+Accident is detected in real-time
+Nearby hospitals & police fetched via API
+Alerts sent via SMS/call/email automatically
+Dashboard updates instantly
