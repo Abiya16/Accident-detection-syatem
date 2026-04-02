@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Accident Detection & Emergency Response API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: incidents
+    description: Accident incident management
+  - name: cameras
+    description: Camera source management
+  - name: alerts
+    description: Alert management
+  - name: facilities
+    description: Emergency facilities (hospitals, police)
+  - name: dashboard
+    description: Dashboard statistics and summaries
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,300 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List all incidents
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [detected, notified, acknowledged, resolved]
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Create a new incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIncidentBody"
+      responses:
+        "201":
+          description: Created incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update incident status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateIncidentBody"
+      responses:
+        "200":
+          description: Updated incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}/timeline:
+    get:
+      operationId: getIncidentTimeline
+      tags: [incidents]
+      summary: Get incident timeline events
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Timeline events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimelineEvent"
+
+  /cameras:
+    get:
+      operationId: listCameras
+      tags: [cameras]
+      summary: List all cameras
+      responses:
+        "200":
+          description: Camera list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Camera"
+    post:
+      operationId: createCamera
+      tags: [cameras]
+      summary: Add a new camera
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCameraBody"
+      responses:
+        "201":
+          description: Created camera
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Camera"
+
+  /cameras/{id}:
+    delete:
+      operationId: deleteCamera
+      tags: [cameras]
+      summary: Delete a camera
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /cameras/{id}/toggle:
+    post:
+      operationId: toggleCamera
+      tags: [cameras]
+      summary: Toggle camera active state
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated camera
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Camera"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List all alerts
+      parameters:
+        - name: incidentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alert list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Send an alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAlertBody"
+      responses:
+        "201":
+          description: Created alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /facilities:
+    get:
+      operationId: listFacilities
+      tags: [facilities]
+      summary: List nearby emergency facilities
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [hospital, police]
+        - name: radius
+          in: query
+          schema:
+            type: integer
+            default: 5000
+      responses:
+        "200":
+          description: Nearby facilities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Facility"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-incidents:
+    get:
+      operationId: getRecentIncidents
+      tags: [dashboard]
+      summary: Get recent incidents (last 24h)
+      responses:
+        "200":
+          description: Recent incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+
+  /dashboard/incident-trend:
+    get:
+      operationId: getIncidentTrend
+      tags: [dashboard]
+      summary: Get incident trend over last 7 days
+      responses:
+        "200":
+          description: Daily incident counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +333,261 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Incident:
+      type: object
+      properties:
+        id:
+          type: integer
+        cameraId:
+          type: integer
+        cameraName:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        location:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [detected, notified, acknowledged, resolved]
+        description:
+          type: string
+        detectedAt:
+          type: string
+          format: date-time
+        notifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        acknowledgedAt:
+          type: string
+          format: date-time
+          nullable: true
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        nearbyFacilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Facility"
+      required:
+        - id
+        - cameraId
+        - cameraName
+        - latitude
+        - longitude
+        - location
+        - severity
+        - status
+        - description
+        - detectedAt
+
+    CreateIncidentBody:
+      type: object
+      properties:
+        cameraId:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        location:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        description:
+          type: string
+      required: [cameraId, latitude, longitude, location, severity, description]
+
+    UpdateIncidentBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [detected, notified, acknowledged, resolved]
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+
+    TimelineEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        incidentId:
+          type: integer
+        event:
+          type: string
+        description:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required: [id, incidentId, event, description, timestamp]
+
+    Camera:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        streamUrl:
+          type: string
+        type:
+          type: string
+          enum: [rtsp, youtube, ip, demo]
+        location:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        active:
+          type: boolean
+        status:
+          type: string
+          enum: [online, offline, detecting]
+        lastChecked:
+          type: string
+          format: date-time
+      required: [id, name, streamUrl, type, location, latitude, longitude, active, status, lastChecked]
+
+    CreateCameraBody:
+      type: object
+      properties:
+        name:
+          type: string
+        streamUrl:
+          type: string
+        type:
+          type: string
+          enum: [rtsp, youtube, ip, demo]
+        location:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required: [name, streamUrl, type, location, latitude, longitude]
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        incidentId:
+          type: integer
+        channel:
+          type: string
+          enum: [sms, call, email, system]
+        recipient:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          enum: [pending, sent, failed]
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, incidentId, channel, recipient, message, status, createdAt]
+
+    CreateAlertBody:
+      type: object
+      properties:
+        incidentId:
+          type: integer
+        channel:
+          type: string
+          enum: [sms, call, email, system]
+        recipient:
+          type: string
+        message:
+          type: string
+      required: [incidentId, channel, recipient, message]
+
+    Facility:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [hospital, police]
+        address:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        distance:
+          type: number
+        phone:
+          type: string
+          nullable: true
+      required: [id, name, type, address, latitude, longitude, distance]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalIncidents:
+          type: integer
+        activeIncidents:
+          type: integer
+        resolvedToday:
+          type: integer
+        totalAlertsSent:
+          type: integer
+        activeCameras:
+          type: integer
+        totalCameras:
+          type: integer
+        avgResponseTime:
+          type: number
+        incidentsBySeverity:
+          type: object
+          properties:
+            low:
+              type: integer
+            medium:
+              type: integer
+            high:
+              type: integer
+            critical:
+              type: integer
+          required: [low, medium, high, critical]
+      required:
+        - totalIncidents
+        - activeIncidents
+        - resolvedToday
+        - totalAlertsSent
+        - activeCameras
+        - totalCameras
+        - avgResponseTime
+        - incidentsBySeverity
+
+    TrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+        severity:
+          type: string
+      required: [date, count, severity]
